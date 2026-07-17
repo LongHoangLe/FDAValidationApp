@@ -1,0 +1,278 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:FDAValidationApp.UI.ViewModels"
+        x:DataType="vm:MainViewModel"
+        xmlns:converters="using:FDAValidationApp.UI.Converters"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+        x:Class="FDAValidationApp.UI.Views.MainWindow"
+        Title="FDA Validation Application"
+        Width="1200" Height="800"
+        MinWidth="800" MinHeight="600">
+
+    <Window.Resources>
+        <!-- Converters -->
+        <converters:StringToBoolConverter x:Key="StringToBoolConverter"/>
+        <converters:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+        <converters:StatusToColorConverter x:Key="StatusToColorConverter"/>
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Menu -->
+            <RowDefinition Height="*"/>    <!-- Main Content -->
+            <RowDefinition Height="Auto"/> <!-- Status Bar -->
+        </Grid.RowDefinitions>
+
+        <!-- Menu Bar -->
+        <Menu Grid.Row="0">
+            <MenuItem Header="_File">
+                <MenuItem Header="_Save Test Script..." Command="{Binding SaveTestScriptCommand}"/>
+                <MenuItem Header="_Load Test Script..." Command="{Binding LoadTestScriptCommand}"/>
+                <Separator/>
+                <MenuItem Header="E_xit" Command="{Binding CloseApplicationCommand}"/>
+            </MenuItem>
+            <MenuItem Header="_Tools">
+                <MenuItem Header="_AI Training Mode" Command="{Binding TrainAIModelCommand}"/>
+                <MenuItem Header="_Clear Log" Command="{Binding ClearLogCommand}"/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_About"/>
+            </MenuItem>
+        </Menu>
+
+        <!-- Main Content -->
+        <TabControl Grid.Row="1" Margin="0,10,0,0">
+            <!-- Configuration Tab -->
+            <TabItem Header="Configuration">
+                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                    <!-- Bus Type Selection -->
+                    <Grid ColumnSpan="2" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Bus Type:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <ComboBox Grid.Column="1"
+                                  ItemsSource="{Binding BusTypes}"
+                                  SelectedItem="{Binding SelectedBusType}"
+                                  Width="200"
+                                  HorizontalAlignment="Left"/>
+                    </Grid>
+
+                    <!-- CAN Configuration -->
+                    <Grid IsVisible="{Binding SelectedBusType, Converter={StaticResource StringToBoolConverter}, ConverterParameter=CAN}"
+                          Grid.Row="1" Grid.ColumnSpan="2" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="CAN Interface:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding CanInterface}"
+                                 Width="200"
+                                 HorizontalAlignment="Left"
+                                 PlaceholderText="e.g., can0"/>
+                    </Grid>
+
+                    <!-- Serial Configuration -->
+                    <Grid IsVisible="{Binding SelectedBusType, Converter={StaticResource StringToBoolConverter}, ConverterParameter=Serial}"
+                          Grid.Row="2" Grid.ColumnSpan="2" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*" MinWidth="200"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="2*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Serial Port:" VerticalAlignment="Center" Margin="0,0,10,0" Grid.Column="0"/>
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding SerialPortName}"
+                                 PlaceholderText="e.g., COM1 or /dev/ttyUSB0"
+                                 Margin="0,0,10,0"/>
+                        <TextBlock Text="Baud Rate:" VerticalAlignment="Center" Margin="0,0,10,0" Grid.Column="2"/>
+                        <ComboBox Grid.Column="3"
+                                  ItemsSource="{Binding BaudRates}"
+                                  SelectedItem="{Binding SerialBaudRate}"
+                                  Width="120"
+                                  HorizontalAlignment="Left"/>
+                    </Grid>
+
+                    <!-- TCP/IP Configuration -->
+                    <Grid IsVisible="{Binding SelectedBusType, Converter={StaticResource StringToBoolConverter}, ConverterParameter=TCP/IP}"
+                          Grid.Row="3" Grid.ColumnSpan="2" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="IP Address:" VerticalAlignment="Center" Margin="0,0,10,0" Grid.Column="0"/>
+                        <TextBox Grid.Column="1"
+                                 Text="{Binding TcpIpAddress}"
+                                 PlaceholderText="e.g., 192.168.1.100"
+                                 Margin="0,0,10,0"/>
+                        <TextBlock Text="Port:" VerticalAlignment="Center" Margin="0,0,10,0" Grid.Column="2"/>
+                        <TextBox Grid.Column="3"
+                                 Text="{Binding TcpIpPort}"
+                                 PlaceholderText="e.g., 5000"
+                                 Width="120"
+                                 HorizontalAlignment="Left"/>
+                    </Grid>
+
+                    <!-- Test Script Selection -->
+                    <Grid Grid.Row="4" Grid.ColumnSpan="2" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Test Script:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <ComboBox Grid.Column="1"
+                                  ItemsSource="{Binding AvailableTestScripts}"
+                                  SelectedItem="{Binding SelectedTestScript}"
+                                  Width="300"
+                                  HorizontalAlignment="Left"/>
+                    </Grid>
+
+                    <!-- AI Sensitivity -->
+                    <Grid Grid.Row="5" Grid.ColumnSpan="2" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="AI Sensitivity:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <Slider Grid.Column="1"
+                                Minimum="0.1"
+                                Maximum="1.0"
+                                Value="{Binding AiSensitivity}"
+                                Width="200"
+                                HorizontalAlignment="Left"/>
+                        <TextBlock Grid.Column="2"
+                                   Text="{Binding AiSensitivity, StringFormat={}{0:P0}}"
+                                   VerticalAlignment="Center"
+                                   Margin="10,0,0,0"
+                                   MinWidth="40"/>
+                    </Grid>
+
+                    <!-- Control Buttons -->
+                    <StackPanel Grid.Row="6" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Left" Spacing="10">
+                        <Button Content="Update Configuration"
+                                Command="{Binding UpdateBusConfigurationCommand}"
+                                Width="150"/>
+                        <Button Content="Start Validation"
+                                Command="{Binding StartValidationAsyncCommand}"
+                                IsEnabled="{Binding IsValidationRunning, Converter={StaticResource InverseBooleanConverter}}"
+                                Width="150"/>
+                        <Button Content="Stop Validation"
+                                Command="{Binding StopValidationCommand}"
+                                IsEnabled="{Binding IsValidationRunning}"
+                                Width="150"/>
+                        <Button Content="Clear Log"
+                                Command="{Binding ClearLogCommand}"
+                                Width="150"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- Monitoring Tab -->
+            <TabItem Header="Monitoring">
+                <Grid RowDefinitions="*,Auto">
+                    <!-- Messages List -->
+                    <ListBox Grid.Row="0"
+                             ItemsSource="{Binding CapturedMessages}"
+                             Margin="0,0,0,10">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:BusMessageViewModel">
+                                <Border BorderBrush="LightGray" BorderThickness="1" Margin="2" Padding="5">
+                                    <Grid ColumnDefinitions="*,80,80,*,100">
+                                        <TextBlock Text="{Binding Timestamp}" FontWeight="Bold" Margin="0,0,5,0"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Protocol}" Width="60" TextAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="{Binding Source}" Width="60" TextAlignment="Center"/>
+                                        <TextBlock Grid.Column="3" Text="{Binding MessageType}" Width="60" TextAlignment="Center"/>
+                                        <TextBlock Grid.Column="4" Text="{Binding Payload}" FontFamily="Courier New"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Validation Results -->
+                    <Border Grid.Row="1"
+                            BorderBrush="Gray" BorderThickness="1"
+                            Padding="10"
+                            Background="{Binding ValidationStatus, Converter={StaticResource StatusToColorConverter}}">
+                        <Grid ColumnDefinitions="*,*,Auto">
+                            <TextBlock Text="Validation Status:" FontWeight="Bold" Margin="0,0,10,0"/>
+                            <TextBlock Grid.Column="1" Text="{Binding ValidationStatus}" FontWeight="Bold"/>
+                            <TextBlock Grid.Column="2" Text="{Binding ValidationSeverity,  StringFormat={}Severity: {0:P1}}"
+                                       Margin="20,0,0,0" FontWeight="Bold"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- AI Training Tab -->
+            <TabItem Header="AI Training">
+                <Grid RowDefinitions="Auto,Auto,Auto,*">
+
+                    <TextBlock Text="AI Anomaly Detection Training" FontSize="18" FontWeight="Bold" Margin="0,0,0,20"/>
+
+                    <GroupBox Header="Training Status" Margin="0,20,0,20">
+                        <StackPanel>
+                            <TextBlock Text="Current Status: Ready for training" Margin="5"/>
+                            <TextBlock Text="Patterns Learned: 0" Margin="5"/>
+                            <ProgressBar Value="0" Height="20" Margin="5"/>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,30,0,20">
+                        <Button Content="Start Training Mode"
+                                Command="{Binding TrainAIModelCommand}"
+                                Width="180"/>
+                        <Button Content="Stop Training"
+                                Width="120"/>
+                        <Button Content="Save Learned Patterns"
+                                Width="180"/>
+                        <Button Content="Load Learned Patterns"
+                                Width="180"/>
+                    </StackPanel>
+
+
+
+                    <GroupBox Header="Pattern Visualization" Margin="0,300,0,20">
+                        <TextBlock Text="Pattern visualization will appear here during training"
+                                   TextAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   Height="200"
+                                   Background="LightGray"/>
+                    </GroupBox>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- Status Bar -->
+      <Border Grid.Row="2" Background="LightGray" Padding="5">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <!-- Status -->
+          <TextBlock Text="Ready" Margin="0,0,10,0"/>
+          <Rectangle Width="1" Fill="Gray" VerticalAlignment="Stretch" Margin="5,0"/>
+
+          <!-- Bus Type -->
+          <TextBlock Text="Bus Type: " Margin="10,0,5,0"/>
+          <TextBlock Text="{Binding SelectedBusType}" Margin="0,0,10,0" FontWeight="Bold"/>
+          <Rectangle Width="1" Fill="Gray" VerticalAlignment="Stretch" Margin="5,0"/>
+
+          <!-- Script -->
+          <TextBlock Text="Script: " Margin="10,0,5,0"/>
+          <TextBlock Text="{Binding SelectedTestScript.Description}" Margin="0,0,10,0" FontWeight="Bold"/>
+          <Rectangle Width="1" Fill="Gray" VerticalAlignment="Stretch" Margin="5,0"/>
+
+          <!-- AI Sensitivity -->
+          <TextBlock Text="AI Sensitivity: " Margin="10,0,5,0"/>
+          <TextBlock Text="{Binding AiSensitivity, StringFormat='{}{0:P0}'}" Margin="0,0,10,0" FontWeight="Bold"/>
+        </StackPanel>
+      </Border>
+
+    </Grid>
+</Window>
