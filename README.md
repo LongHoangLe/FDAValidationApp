@@ -1,4 +1,4 @@
-# FDA Validation Application
+# FDA Validation Application - this is an initial commit, it is just the begin.  Still under construction
 
 ## Overview
 
