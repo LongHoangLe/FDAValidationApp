@@ -1,26 +1,17 @@
-using Avalonia;
-using Avalonia.Controls;
-using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Markup.Xaml;
-using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using FDAValidationApp.AI.AnomalyDetection;
-using FDAValidationApp.AI.Models;
 using FDAValidationApp.Core.BusSniffers;
 using FDAValidationApp.Core.CommandScript;
 using FDAValidationApp.Core.Services;
 using FDAValidationApp.Hardware;
 using FDAValidationApp.Hardware.CAN;
 using FDAValidationApp.Hardware.RS232;
-using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.IO;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace FDAValidationApp.UI.ViewModels
 {

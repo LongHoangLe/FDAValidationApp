@@ -179,21 +179,11 @@
             <TabItem Header="Monitoring">
                 <Grid RowDefinitions="*,Auto">
                     <!-- Messages List -->
-                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,10,0,0">
-                        <Button Content="Clear Messages" Command="{Binding ClearMessagesCommand}" 
-                                IsEnabled="{Binding !IsValidationRunning}"/>
-                        <Button Content="Save Log" Command="{Binding SaveLogCommand}" 
-                                IsEnabled="{Binding !IsValidationRunning}"/>
-                    </StackPanel>
-                    <!-- Messages List -->
-                    <ListBox Grid.Row="1"
                              ItemsSource="{Binding CapturedMessages}"
-                             Margin="0,10,0,0">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:BusMessageViewModel">
                                 <Border BorderBrush="LightGray" BorderThickness="1" Margin="2" Padding="5">
                                     <Grid ColumnDefinitions="*,80,80,*,100">
-                                        <TextBlock Text="{Binding Timestamp}" FontWeight="Bold" Margin="0,10,0,0"/>
                                         <TextBlock Grid.Column="1" Text="{Binding Protocol}" Width="60" TextAlignment="Center"/>
                                         <TextBlock Grid.Column="2" Text="{Binding Source}" Width="60" TextAlignment="Center"/>
                                         <TextBlock Grid.Column="3" Text="{Binding MessageType}" Width="60" TextAlignment="Center"/>
@@ -205,7 +195,8 @@
                     </ListBox>
 
                     <!-- Validation Results -->
-                    <Border Grid.Row="1"                         
+                    <Border Grid.Row="1"
+                            BorderBrush="Gray" BorderThickness="1"
                             Padding="10"
                             Background="{Binding ValidationStatus, Converter={StaticResource StatusToColorConverter}}">
                         <Grid ColumnDefinitions="*,*,Auto">

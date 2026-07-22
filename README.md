@@ -1,4 +1,3 @@
-# FDA Validation Application
 
 ## Overview
 
