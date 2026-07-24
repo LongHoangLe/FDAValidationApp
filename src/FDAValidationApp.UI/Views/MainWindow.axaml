@@ -48,7 +48,7 @@
             <TabItem Header="Configuration">
                 <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
                     <!-- Bus Type Selection -->
-                    <Grid ColumnSpan="2" Margin="0,0,0,10">
+                    <Grid Grid.ColumnSpan="2" Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
@@ -178,8 +178,15 @@
             <!-- Monitoring Tab -->
             <TabItem Header="Monitoring">
                 <Grid RowDefinitions="*,Auto">
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                        <Button Content="Clear Messages" Command="{Binding ClearMessagesCommand}" 
+                                IsEnabled="{Binding !IsValidationRunning}"/>
+                        <Button Content="Save Log" Command="{Binding SaveLogCommand}" 
+                                IsEnabled="{Binding !IsValidationRunning}"/>
+                    </StackPanel>
                     <!-- Messages List -->
-                             ItemsSource="{Binding CapturedMessages}"
+                    <ListBox Grid.Row="1" ItemsSource="{Binding CapturedMessages}">
                         <ListBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:BusMessageViewModel">
                                 <Border BorderBrush="LightGray" BorderThickness="1" Margin="2" Padding="5">
@@ -195,7 +202,7 @@
                     </ListBox>
 
                     <!-- Validation Results -->
-                    <Border Grid.Row="1"
+                    <Border Grid.Row="2"
                             BorderBrush="Gray" BorderThickness="1"
                             Padding="10"
                             Background="{Binding ValidationStatus, Converter={StaticResource StatusToColorConverter}}">
@@ -206,6 +213,7 @@
                                        Margin="20,0,0,0" FontWeight="Bold"/>
                         </Grid>
                     </Border>
+
 
 
                 </Grid>

@@ -13,6 +13,19 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
+
+
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using Avalonia.Platform.Storage;
+using FDAValidationApp.AI.AnomalyDetection;
+using FDAValidationApp.AI.Models;
+
+using System;
+using System.Threading.Tasks;
+
 namespace FDAValidationApp.UI.ViewModels
 {
     public partial class MainViewModel : ViewModelBase
